@@ -1,5 +1,6 @@
 FROM python:3.12-slim
 COPY app/ /app/app
+COPY requirments.txt .
 WORKDIR /app
 RUN pip install -r requirments.txt
 EXPOSE 8000
