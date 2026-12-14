@@ -1,0 +1,6 @@
+
+jobs:
+
+  build:
+    steps:
+      - run: echo "hello world"
