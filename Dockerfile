@@ -1,6 +1,5 @@
 FROM python:3.12-slim
-COPY app/ /app/app
-COPY requirments.txt .
+COPY ./ /app/
 WORKDIR /app
 RUN ls -al
 RUN pip install -r requirments.txt
