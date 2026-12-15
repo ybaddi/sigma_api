@@ -1,0 +1,42 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+# 10 VMs Ubuntu 24.04 réparties sur 2 réseaux privés :
+#   réseau 1 (192.168.56.0/24) : net1-vm1..5 (.11 à .15) -> apache2 + mysql
+#   réseau 2 (192.168.57.0/24) : net2-vm1..5 (.11 à .15) -> postgresql
+
+BOX          = "bento/ubuntu-24.04"
+VMS_PER_NET  = 5
+VM_MEMORY    = 1024 # Mo par VM
+VM_CPUS      = 1
+
+NETWORKS = {
+  "net1" => { subnet: "192.168.56", scripts: ["apache.sh", "mysql.sh"] },
+  "net2" => { subnet: "192.168.57", scripts: ["postgresql.sh"] },
+}
+
+Vagrant.configure("2") do |config|
+  config.vm.box = BOX
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.memory       = VM_MEMORY
+    vb.cpus         = VM_CPUS
+    vb.linked_clone = true # disque de base partagé entre les VMs
+  end
+
+  NETWORKS.each do |net, opts|
+    (1..VMS_PER_NET).each do |i|
+      name = "#{net}-vm#{i}"
+
+      config.vm.define name do |node|
+        node.vm.hostname = name
+        node.vm.network "private_network", ip: "#{opts[:subnet]}.#{10 + i}"
+
+        opts[:scripts].each do |script|
+          node.vm.provision script, type: "shell", path: "scripts/#{script}"
+        end
+      end
+    end
+  end
+end

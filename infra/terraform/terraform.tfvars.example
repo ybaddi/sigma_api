@@ -1,0 +1,2 @@
+# À copier dans terraform.tfvars
+ssh_allowed_cidr = "203.0.113.10/32" # ton IP publique suivie de /32
